@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+**/application-local.properties
+**/application-secret.properties
+**/target/
+**/node_modules/
+**/dist/
+.idea/
+.vscode/
