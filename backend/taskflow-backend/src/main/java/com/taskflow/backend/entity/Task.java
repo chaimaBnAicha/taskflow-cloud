@@ -31,7 +31,7 @@ public class Task {
 
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
-
+    private LocalDate startDate;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -98,9 +98,26 @@ public class Task {
     public User getUser() {
         return user;
     }
+    public LocalDate getStartDate() {
+        return startDate;
+    }
 
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
     public void setUser(User user) {
         this.user = user;
     }
 // Getters and Setters
+@ManyToOne(fetch = FetchType.LAZY)
+@JoinColumn(name = "project_id", nullable = true)
+private Project project;
+
+    public Project getProject() {
+        return project;
+    }
+
+    public void setProject(Project project) {
+        this.project = project;
+    }
 }

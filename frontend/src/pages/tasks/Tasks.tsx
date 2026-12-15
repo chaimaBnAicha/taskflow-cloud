@@ -1,5 +1,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import {
   Box,
@@ -30,6 +31,7 @@ import {
 } from "@mui/icons-material";
 
 import taskService from "../../services/taskService";
+import projectService from "../../services/projectService";
 
 import type {
   TaskResponse,
@@ -38,41 +40,70 @@ import type {
   TaskRequest,
 } from "../../services/taskService";
 
+import type { ProjectResponse } from "../../services/projectService";
+
+// ==========================================
+// INITIAL TASK
+// ==========================================
+
 const emptyTask: TaskRequest = {
   title: "",
   description: "",
   status: "TODO",
   priority: "MEDIUM",
   dueDate: null,
+  startDate: null,
+  projectId: null,
 };
 
 export default function Tasks() {
-  // Tasks data
-  const [tasks, setTasks] = useState<TaskResponse[]>([]);
+  // ==========================================
+  // TASKS AND PROJECTS DATA
+  // ==========================================
 
-  // Search and filters
+  const [tasks, setTasks] = useState<TaskResponse[]>([]);
+  const [projects, setProjects] = useState<ProjectResponse[]>([]);
+
+  // ==========================================
+  // SEARCH AND FILTERS
+  // ==========================================
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [projectFilter, setProjectFilter] = useState(
+    () => searchParams.get("projectId") ?? "ALL"
+  );
 
-  // Loading and errors
+  // ==========================================
+  // LOADING AND ERRORS
+  // ==========================================
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [projectsError, setProjectsError] = useState("");
 
-  // Create / Update dialog
+  // ==========================================
+  // CREATE / UPDATE DIALOG
+  // ==========================================
+
   const [openCreate, setOpenCreate] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
   const [newTask, setNewTask] = useState<TaskRequest>({ ...emptyTask });
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
 
-  // Delete dialog
+  // ==========================================
+  // DELETE DIALOG
+  // ==========================================
+
   const [openDelete, setOpenDelete] = useState(false);
   const [deletingTaskId, setDeletingTaskId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
   // ==========================================
-  // READ - Load all tasks
+  // READ - LOAD ALL TASKS
   // ==========================================
 
   const fetchTasks = async () => {
@@ -84,18 +115,41 @@ export default function Tasks() {
       setTasks(data);
     } catch (err) {
       console.error("Error loading tasks:", err);
-      setError("Unable to load tasks. Please check your connection and login.");
+      setError(
+        "Unable to load tasks. Please check your connection and login."
+      );
     } finally {
       setLoading(false);
     }
   };
 
+  // ==========================================
+  // READ - LOAD ALL PROJECTS
+  // ==========================================
+
+  const fetchProjects = async () => {
+    try {
+      setProjectsError("");
+
+      const data = await projectService.getAll();
+      setProjects(data);
+    } catch (err) {
+      console.error("Error loading projects:", err);
+      setProjectsError("Unable to load projects.");
+    }
+  };
+
+  // ==========================================
+  // LOAD DATA WHEN COMPONENT MOUNTS
+  // ==========================================
+
   useEffect(() => {
     fetchTasks();
+    fetchProjects();
   }, []);
 
   // ==========================================
-  // CREATE - Open creation dialog
+  // CREATE - OPEN CREATION DIALOG
   // ==========================================
 
   const handleOpenCreate = () => {
@@ -106,7 +160,7 @@ export default function Tasks() {
   };
 
   // ==========================================
-  // UPDATE - Open edit dialog
+  // UPDATE - OPEN EDIT DIALOG
   // ==========================================
 
   const handleEditClick = (task: TaskResponse) => {
@@ -118,13 +172,18 @@ export default function Tasks() {
       status: task.status,
       priority: task.priority,
       dueDate: task.dueDate,
+      startDate: task.startDate,  
+      projectId: task.projectId,
     });
 
     setCreateError("");
     setOpenCreate(true);
   };
 
-  // Close create / edit dialog
+  // ==========================================
+  // CLOSE CREATE / EDIT DIALOG
+  // ==========================================
+
   const handleCloseCreate = () => {
     if (creating) return;
 
@@ -135,7 +194,7 @@ export default function Tasks() {
   };
 
   // ==========================================
-  // CREATE + UPDATE - Save task
+  // CREATE + UPDATE - SAVE TASK
   // ==========================================
 
   const handleSubmitTask = async (
@@ -155,11 +214,11 @@ export default function Tasks() {
       ...newTask,
       title: newTask.title.trim(),
       description: newTask.description.trim(),
+      projectId: newTask.projectId ?? null,
     };
 
     try {
       if (editingTaskId !== null) {
-        // UPDATE
         const updatedTask = await taskService.update(
           editingTaskId,
           taskData
@@ -171,7 +230,6 @@ export default function Tasks() {
           )
         );
       } else {
-        // CREATE
         const createdTask = await taskService.create(taskData);
 
         setTasks((previousTasks) => [
@@ -198,7 +256,7 @@ export default function Tasks() {
   };
 
   // ==========================================
-  // DELETE - Open confirmation dialog
+  // DELETE - OPEN CONFIRMATION DIALOG
   // ==========================================
 
   const handleDeleteClick = (id: number) => {
@@ -208,7 +266,7 @@ export default function Tasks() {
   };
 
   // ==========================================
-  // DELETE - Delete task
+  // DELETE - DELETE TASK
   // ==========================================
 
   const handleDeleteTask = async () => {
@@ -237,7 +295,7 @@ export default function Tasks() {
   };
 
   // ==========================================
-  // SEARCH + FILTER
+  // SEARCH + STATUS + PROJECT FILTERS
   // ==========================================
 
   const filteredTasks = tasks.filter((task) => {
@@ -252,8 +310,28 @@ export default function Tasks() {
     const matchesStatus =
       statusFilter === "ALL" || task.status === statusFilter;
 
-    return matchesSearch && matchesStatus;
+    const matchesProject =
+      projectFilter === "ALL" ||
+      (projectFilter === "NO_PROJECT"
+        ? task.projectId === null
+        : task.projectId === Number(projectFilter));
+
+    return matchesSearch && matchesStatus && matchesProject;
   });
+
+  // ==========================================
+  // PROJECT NAME
+  // ==========================================
+
+  const getProjectName = (projectId: number | null) => {
+    if (projectId === null) return "No project";
+
+    const project = projects.find(
+      (project) => project.id === projectId
+    );
+
+    return project?.name ?? "Project unavailable";
+  };
 
   // ==========================================
   // STATUS COLORS
@@ -270,6 +348,10 @@ export default function Tasks() {
     }
   };
 
+  // ==========================================
+  // PRIORITY COLORS
+  // ==========================================
+
   const getPriorityColor = (priority: TaskPriority) => {
     switch (priority) {
       case "HIGH":
@@ -279,6 +361,17 @@ export default function Tasks() {
       default:
         return "success";
     }
+  };
+
+  // ==========================================
+  // RESET FILTERS
+  // ==========================================
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setStatusFilter("ALL");
+    setProjectFilter("ALL");
+    setSearchParams({});
   };
 
   // ==========================================
@@ -347,6 +440,7 @@ export default function Tasks() {
             flexWrap: "wrap",
           }}
         >
+          {/* SEARCH */}
           <TextField
             placeholder="Search tasks..."
             size="small"
@@ -364,6 +458,7 @@ export default function Tasks() {
             }}
           />
 
+          {/* STATUS FILTER */}
           <TextField
             select
             size="small"
@@ -378,13 +473,48 @@ export default function Tasks() {
             <MenuItem value="DONE">Completed</MenuItem>
           </TextField>
 
+          {/* PROJECT FILTER */}
+          <TextField
+            select
+            size="small"
+            value={projectFilter}
+            onChange={(e) => {
+              const value = e.target.value;
+              setProjectFilter(value);
+
+              setSearchParams((previous) => {
+                const params = new URLSearchParams(previous);
+
+                if (value === "ALL") {
+                  params.delete("projectId");
+                } else {
+                  params.set("projectId", value);
+                }
+
+                return params;
+              });
+            }}
+            sx={{ width: 200, minWidth: 160 }}
+            label="Project"
+          >
+            <MenuItem value="ALL">All Projects</MenuItem>
+            <MenuItem value="NO_PROJECT">No Project</MenuItem>
+
+            {projects.map((project) => (
+              <MenuItem
+                key={project.id}
+                value={String(project.id)}
+              >
+                {project.name}
+              </MenuItem>
+            ))}
+          </TextField>
+
+          {/* RESET FILTERS */}
           <Button
             variant="outlined"
             startIcon={<FilterListRounded />}
-            onClick={() => {
-              setSearch("");
-              setStatusFilter("ALL");
-            }}
+            onClick={handleResetFilters}
             sx={{
               borderColor: "#EAECF0",
               color: "#667085",
@@ -396,14 +526,21 @@ export default function Tasks() {
         </CardContent>
       </Card>
 
-      {/* LOADING */}
+      {/* PROJECTS LOADING ERROR */}
+      {projectsError && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          {projectsError} You can still manage tasks without assigning a project.
+        </Alert>
+      )}
+
+      {/* TASKS LOADING */}
       {loading && (
         <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
           <CircularProgress sx={{ color: "#635BFF" }} />
         </Box>
       )}
 
-      {/* ERROR */}
+      {/* TASKS ERROR */}
       {!loading && error && (
         <Alert
           severity="error"
@@ -461,10 +598,24 @@ export default function Tasks() {
                       {task.description || "No description"}
                     </Typography>
 
+                    {/* ASSOCIATED PROJECT */}
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        display: "block",
+                        mt: 1,
+                        color: "#635BFF",
+                        fontWeight: 600,
+                      }}
+                    >
+                      Project: {getProjectName(task.projectId)}
+                    </Typography>
+
+                    {/* DUE DATE */}
                     <Typography
                       variant="caption"
                       color="text.secondary"
-                      sx={{ display: "block", mt: 1 }}
+                      sx={{ display: "block", mt: 0.5 }}
                     >
                       Due date: {task.dueDate || "Not specified"}
                     </Typography>
@@ -534,7 +685,7 @@ export default function Tasks() {
                   </Typography>
 
                   <Typography variant="body2" color="text.secondary">
-                    Try changing your search or status filter.
+                    Try changing your search or filters.
                   </Typography>
                 </CardContent>
               </Card>
@@ -562,6 +713,7 @@ export default function Tasks() {
               </Alert>
             )}
 
+            {/* TASK TITLE */}
             <TextField
               fullWidth
               label="Task title"
@@ -579,6 +731,7 @@ export default function Tasks() {
               }}
             />
 
+            {/* DESCRIPTION */}
             <TextField
               fullWidth
               label="Description"
@@ -597,6 +750,36 @@ export default function Tasks() {
               }}
             />
 
+            {/* PROJECT SELECTION */}
+            <TextField
+              fullWidth
+              select
+              label="Project"
+              value={newTask.projectId ?? ""}
+              onChange={(e) =>
+                setNewTask({
+                  ...newTask,
+                  projectId: e.target.value
+                    ? Number(e.target.value)
+                    : null,
+                })
+              }
+              margin="normal"
+              helperText={
+                projectsError ||
+                "Select a project or leave this field empty."
+              }
+            >
+              <MenuItem value="">No project</MenuItem>
+
+              {projects.map((project) => (
+                <MenuItem key={project.id} value={project.id}>
+                  {project.name}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            {/* STATUS */}
             <TextField
               fullWidth
               select
@@ -615,6 +798,7 @@ export default function Tasks() {
               <MenuItem value="DONE">Completed</MenuItem>
             </TextField>
 
+            {/* PRIORITY */}
             <TextField
               fullWidth
               select
@@ -633,6 +817,7 @@ export default function Tasks() {
               <MenuItem value="HIGH">High</MenuItem>
             </TextField>
 
+            {/* DUE DATE */}
             <TextField
               fullWidth
               type="date"
@@ -685,7 +870,10 @@ export default function Tasks() {
       <Dialog
         open={openDelete}
         onClose={() => {
-          if (!deleting) setOpenDelete(false);
+          if (!deleting) {
+            setOpenDelete(false);
+            setDeletingTaskId(null);
+          }
         }}
         fullWidth
         maxWidth="xs"
@@ -708,7 +896,11 @@ export default function Tasks() {
 
         <DialogActions sx={{ p: 2 }}>
           <Button
-            onClick={() => setOpenDelete(false)}
+            onClick={() => {
+              setOpenDelete(false);
+              setDeletingTaskId(null);
+              setDeleteError("");
+            }}
             disabled={deleting}
             color="inherit"
           >

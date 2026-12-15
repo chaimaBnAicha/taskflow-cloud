@@ -1,4 +1,3 @@
-
 package com.taskflow.backend.dto;
 
 import com.taskflow.backend.entity.TaskPriority;
@@ -24,6 +23,10 @@ public record TaskRequest(
         @NotNull
         TaskPriority priority,
 
-        LocalDate dueDate
+        LocalDate startDate,
+
+        LocalDate dueDate,
+
+        Long projectId
 
 ) {}

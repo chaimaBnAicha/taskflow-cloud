@@ -8,6 +8,7 @@ import com.taskflow.backend.entity.TaskPriority;
 import com.taskflow.backend.entity.TaskStatus;
 import com.taskflow.backend.entity.User;
 import com.taskflow.backend.exception.ResourceNotFoundException;
+import com.taskflow.backend.repository.ProjectRepository;
 import com.taskflow.backend.repository.TaskRepository;
 import com.taskflow.backend.repository.UserRepository;
 
@@ -37,6 +38,9 @@ class TaskServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private ProjectRepository projectRepository;
+
     @InjectMocks
     private TaskService taskService;
 
@@ -58,6 +62,7 @@ class TaskServiceTest {
         task.setDescription("Practice unit testing");
         task.setStatus(TaskStatus.TODO);
         task.setPriority(TaskPriority.HIGH);
+        task.setStartDate(LocalDate.of(2027, 1, 5));
         task.setDueDate(LocalDate.of(2027, 1, 15));
         task.setUser(user);
     }
@@ -75,18 +80,27 @@ class TaskServiceTest {
 
         assertEquals(1, result.size());
         assertEquals("Learn Spring Boot", result.get(0).title());
+        assertEquals(
+                LocalDate.of(2027, 1, 5),
+                result.get(0).startDate()
+        );
 
         verify(taskRepository).findByUserId(1L);
     }
 
     @Test
     void shouldCreateTask() {
+        LocalDate startDate = LocalDate.of(2027, 2, 1);
+        LocalDate dueDate = LocalDate.of(2027, 2, 10);
+
         TaskRequest request = new TaskRequest(
                 "New Task",
                 "Task description",
                 TaskStatus.TODO,
                 TaskPriority.MEDIUM,
-                LocalDate.of(2027, 2, 10)
+                startDate,
+                dueDate,
+                null
         );
 
         when(userRepository.findByEmail(email))
@@ -107,6 +121,9 @@ class TaskServiceTest {
         assertEquals("New Task", result.title());
         assertEquals(TaskStatus.TODO, result.status());
         assertEquals(TaskPriority.MEDIUM, result.priority());
+        assertEquals(startDate, result.startDate());
+        assertEquals(dueDate, result.dueDate());
+        assertNull(result.projectId());
 
         ArgumentCaptor<Task> captor =
                 ArgumentCaptor.forClass(Task.class);
@@ -114,6 +131,9 @@ class TaskServiceTest {
         verify(taskRepository).save(captor.capture());
 
         assertEquals(user, captor.getValue().getUser());
+        assertEquals(startDate, captor.getValue().getStartDate());
+        assertEquals(dueDate, captor.getValue().getDueDate());
+        assertNull(captor.getValue().getProject());
     }
 
     @Test
@@ -130,6 +150,10 @@ class TaskServiceTest {
         assertNotNull(result);
         assertEquals(10L, result.id());
         assertEquals("Learn Spring Boot", result.title());
+        assertEquals(
+                LocalDate.of(2027, 1, 5),
+                result.startDate()
+        );
 
         verify(taskRepository)
                 .findByIdAndUserId(10L, 1L);
@@ -137,12 +161,17 @@ class TaskServiceTest {
 
     @Test
     void shouldUpdateTask() {
+        LocalDate startDate = LocalDate.of(2027, 2, 20);
+        LocalDate dueDate = LocalDate.of(2027, 3, 1);
+
         TaskRequest request = new TaskRequest(
                 "Updated Task",
                 "Updated description",
                 TaskStatus.IN_PROGRESS,
                 TaskPriority.HIGH,
-                LocalDate.of(2027, 3, 1)
+                startDate,
+                dueDate,
+                null
         );
 
         when(userRepository.findByEmail(email))
@@ -160,6 +189,9 @@ class TaskServiceTest {
         assertEquals("Updated Task", result.title());
         assertEquals("Updated description", result.description());
         assertEquals(TaskStatus.IN_PROGRESS, result.status());
+        assertEquals(startDate, result.startDate());
+        assertEquals(dueDate, result.dueDate());
+        assertNull(result.projectId());
 
         verify(taskRepository).save(task);
     }
