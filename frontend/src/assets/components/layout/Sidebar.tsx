@@ -13,6 +13,7 @@ import {
 import {
   DashboardRounded,
   AssignmentRounded,
+  FolderRounded,
   CalendarMonthRounded,
   SettingsRounded,
 } from "@mui/icons-material";
@@ -26,6 +27,11 @@ const menuItems = [
     title: "Dashboard",
     path: "/dashboard",
     icon: <DashboardRounded />,
+  },
+  {
+    title: "My Projects",
+    path: "/projects",
+    icon: <FolderRounded />,
   },
   {
     title: "My Tasks",
@@ -60,7 +66,6 @@ export default function Sidebar() {
         },
       }}
     >
-      {/* Logo */}
       <Box sx={{ px: 2, py: 3 }}>
         <Typography
           component="h1"
@@ -84,7 +89,6 @@ export default function Sidebar() {
 
       <Divider sx={{ mb: 3 }} />
 
-      {/* Menu title */}
       <Typography
         component="p"
         variant="caption"
@@ -94,7 +98,6 @@ export default function Sidebar() {
         WORKSPACE
       </Typography>
 
-      {/* Navigation menu */}
       <List>
         {menuItems.map((item) => (
           <ListItemButton
@@ -139,7 +142,6 @@ export default function Sidebar() {
 
       <Box sx={{ flexGrow: 1 }} />
 
-      {/* Footer */}
       <Divider sx={{ mb: 2 }} />
 
       <Typography

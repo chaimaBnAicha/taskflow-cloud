@@ -8,12 +8,16 @@ const api = axios.create({
   },
 });
 
-// Automatically attach JWT to protected requests
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   const tokenType = localStorage.getItem("tokenType") || "Bearer";
 
-  if (token) {
+  // Do not send JWT on public authentication requests
+  const isPublicAuthRequest =
+    config.url?.includes("/auth/login") ||
+    config.url?.includes("/auth/register");
+
+  if (token && !isPublicAuthRequest) {
     config.headers.Authorization = `${tokenType} ${token}`;
   }
 

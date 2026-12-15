@@ -10,7 +10,9 @@ export interface TaskRequest {
   description: string;
   status: TaskStatus;
   priority: TaskPriority;
+  startDate: string | null;
   dueDate: string | null;
+  projectId?: number | null;
 }
 
 export interface TaskResponse {
@@ -19,8 +21,10 @@ export interface TaskResponse {
   description: string | null;
   status: TaskStatus;
   priority: TaskPriority;
+  startDate: string | null;
   dueDate: string | null;
   createdAt: string;
+  projectId: number | null;
 }
 
 const taskService = {
@@ -31,6 +35,13 @@ const taskService = {
 
   getById: async (id: number): Promise<TaskResponse> => {
     const response = await api.get<TaskResponse>(`/tasks/${id}`);
+    return response.data;
+  },
+
+  getByProject: async (projectId: number): Promise<TaskResponse[]> => {
+    const response = await api.get<TaskResponse[]>(
+      `/tasks/project/${projectId}`
+    );
     return response.data;
   },
 
