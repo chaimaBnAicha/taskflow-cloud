@@ -12,9 +12,32 @@ on:
       - main
 
 jobs:
+  
   backend:
     name: Backend Tests
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: taskflow_db
+          POSTGRES_USER: taskflow_user
+          POSTGRES_PASSWORD: taskflow_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U taskflow_user -d taskflow_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/taskflow_db
+      DB_USERNAME: taskflow_user
+      TASKFLOW_DB_PASSWORD: taskflow_test_password
+      JWT_SECRET: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      GROQ_API_KEY: test-groq-key
 
     steps:
       - name: Checkout repository
