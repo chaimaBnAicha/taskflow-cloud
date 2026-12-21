@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import {
@@ -490,9 +489,11 @@ export default function Calendar() {
   return (
     <Box
       sx={{
-        p: { xs: 2, md: 4 },
-        backgroundColor: "#F8F9FC",
+        p: { xs: 1.5, sm: 2, md: 3 },
+        bgcolor: "background.default",
+        color: "text.primary",
         minHeight: "100%",
+        width: "100%",
       }}
     >
       {/* HEADER */}
@@ -500,13 +501,12 @@ export default function Calendar() {
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
         sx={{
-          mb: 4,
+          mb: { xs: 2.5, md: 3 },
           justifyContent: "space-between",
           alignItems: { xs: "flex-start", sm: "center" },
-        }}
-      >
+        }}>
         <Box>
-          <Typography variant="h4" fontWeight={800} color="#101828">
+          <Typography variant="h4" color="text.primary" sx={{ fontWeight: 750, letterSpacing: "-0.04em" }}>
             Calendar
           </Typography>
 
@@ -518,13 +518,12 @@ export default function Calendar() {
         <Stack
           direction="row"
           spacing={1}
-          sx={{ flexWrap: "wrap", gap: 1 }}
-        >
+          sx={{ flexWrap: "wrap", gap: 1 }}>
           <Button
             variant="outlined"
             startIcon={<TodayRounded />}
             onClick={() => setCurrentDate(new Date())}
-            sx={{ textTransform: "none", borderRadius: 2 }}
+            sx={{ textTransform: "none", borderRadius: 2, px: 1.8, fontWeight: 650 }}
           >
             Today
           </Button>
@@ -539,6 +538,8 @@ export default function Calendar() {
                   textTransform: "capitalize",
                   borderRadius: 2,
                   boxShadow: "none",
+                  px: 1.8,
+                  fontWeight: 650,
                 }}
               >
                 {item}
@@ -552,11 +553,13 @@ export default function Calendar() {
       <Card
         sx={{
           borderRadius: 3,
-          border: "1px solid #EAECF0",
-          boxShadow: "none",
+          border: 1,
+          borderColor: "divider",
+          bgcolor: "background.paper",
+          boxShadow: "0 1px 2px rgba(16, 24, 40, 0.03)",
         }}
       >
-        <CardContent sx={{ p: { xs: 2, md: 3 } }}>
+        <CardContent sx={{ p: { xs: 1.5, sm: 2, md: 2.5 }, "&:last-child": { pb: { xs: 1.5, sm: 2, md: 2.5 } } }}>
           {/* NAVIGATION */}
           <Stack
             direction={{ xs: "column", sm: "row" }}
@@ -565,13 +568,11 @@ export default function Calendar() {
               mb: 3,
               justifyContent: "space-between",
               alignItems: { xs: "flex-start", sm: "center" },
-            }}
-          >
+            }}>
             <Stack
               direction="row"
               spacing={1}
-              sx={{ alignItems: "center" }}
-            >
+              sx={{ alignItems: "center" }}>
               <IconButton
                 onClick={goToPrevious}
                 aria-label="Previous period"
@@ -586,7 +587,7 @@ export default function Calendar() {
                 <ChevronRightRounded />
               </IconButton>
 
-              <Typography variant="h6" fontWeight={700}>
+              <Typography variant="h6" sx={{ fontWeight: 750, letterSpacing: "-0.025em" }}>
                 {heading}
               </Typography>
             </Stack>
@@ -595,9 +596,10 @@ export default function Calendar() {
               icon={<EventRounded />}
               label={`${tasks.length} tasks`}
               sx={{
-                backgroundColor: "#F0EFFF",
-                color: "#635BFF",
+                bgcolor: "action.selected",
+                color: "primary.main",
                 fontWeight: 700,
+                borderRadius: 2,
               }}
             />
           </Stack>
@@ -610,8 +612,7 @@ export default function Calendar() {
               mb: 3,
               flexWrap: "wrap",
               alignItems: "center",
-            }}
-          >
+            }}>
             {[
               { label: "High", color: priorityColors.HIGH },
               { label: "Medium", color: priorityColors.MEDIUM },
@@ -621,8 +622,8 @@ export default function Calendar() {
                 key={item.label}
                 direction="row"
                 spacing={0.8}
-                alignItems="center"
-              >
+
+               sx={{ alignItems: "center" }}>
                 <Box
                   sx={{
                     width: 10,
@@ -641,8 +642,7 @@ export default function Calendar() {
           <Typography
             variant="caption"
             color="text.secondary"
-            sx={{ display: "block", mb: 2 }}
-          >
+            sx={{ display: "block", mb: 2 }}>
             Click on a date to create a new task.
           </Typography>
 
@@ -684,14 +684,13 @@ export default function Calendar() {
                   ].map((day) => (
                     <Typography
                       key={day}
-                      fontWeight={700}
+
                       color="text.secondary"
                       sx={{
                         py: 1,
                         textAlign: "center",
                         fontSize: { xs: 11, sm: 14 },
-                      }}
-                    >
+                       fontWeight: 700, }}>
                       {day}
                     </Typography>
                   ))}
@@ -715,41 +714,40 @@ export default function Calendar() {
                           }
                         }}
                         sx={{
-                          minHeight: { xs: 105, sm: 125 },
+                          minHeight: { xs: 92, sm: 116, md: 132 },
                           minWidth: 0,
-                          p: { xs: 0.5, sm: 1 },
-                          border: "1px solid #EAECF0",
-                          borderRadius: 2,
-                          backgroundColor: isToday(date)
-                            ? "#F0EFFF"
-                            : "#FFFFFF",
-                          opacity: isCurrentMonth(date) ? 1 : 0.45,
+                          p: { xs: 0.65, sm: 1 },
+                          border: 1,
+                          borderColor: isToday(date) ? "primary.main" : "divider",
+                          borderRadius: 2.5,
+                          bgcolor: isToday(date) ? "action.selected" : "background.paper",
+                          opacity: isCurrentMonth(date) ? 1 : 0.42,
                           overflow: "hidden",
                           cursor: "pointer",
+                          transition: "border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease",
                           "&:hover": {
-                            borderColor: "#635BFF",
-                            backgroundColor: "#F8F7FF",
+                            borderColor: "primary.main",
+                            bgcolor: "action.hover",
+                            transform: "translateY(-1px)",
                           },
                         }}
                       >
                         <Stack
                           direction="row"
-                          justifyContent="space-between"
-                          alignItems="center"
-                          sx={{ mb: 1 }}
-                        >
+
+
+                          sx={{ mb: 1 , alignItems: "center",  justifyContent: "space-between", }}>
                           <Typography
-                            fontWeight={isToday(date) ? 800 : 500}
-                            color={isToday(date) ? "#635BFF" : "#344054"}
-                            sx={{ fontSize: { xs: 12, sm: 14 } }}
-                          >
+
+                            color={isToday(date) ? "primary.main" : "text.primary"}
+                            sx={{ fontSize: { xs: 12, sm: 14 }, fontWeight: isToday(date) ? 800 : 600 }}>
                             {date.getDate()}
                           </Typography>
 
                           <AddRounded
                             sx={{
                               fontSize: 16,
-                              color: "#98A2B3",
+                              color: "text.disabled",
                             }}
                           />
                         </Stack>
@@ -770,19 +768,20 @@ export default function Calendar() {
                                   width: "100%",
                                   minWidth: 0,
                                   textAlign: "left",
-                                  p: 0.6,
-                                  borderRadius: 1,
-                                  backgroundColor: `${color}18`,
+                                  p: { xs: 0.45, sm: 0.65 },
+                                  borderRadius: 1.5,
+                                  bgcolor: `${color}18`,
                                   borderLeft: `3px solid ${color}`,
                                   overflow: "hidden",
+                                  transition: "background-color 0.15s ease",
                                   "&:hover": {
-                                    backgroundColor: `${color}30`,
+                                    bgcolor: `${color}2B`,
                                   },
                                 }}
                               >
                                 <Typography
                                   variant="caption"
-                                  fontWeight={700}
+
                                   sx={{
                                     display: "block",
                                     overflow: "hidden",
@@ -790,8 +789,7 @@ export default function Calendar() {
                                     whiteSpace: "nowrap",
                                     width: "100%",
                                     fontSize: { xs: 9, sm: 11 },
-                                  }}
-                                >
+                                   fontWeight: 700, }}>
                                   {task.title}
                                 </Typography>
                               </ButtonBase>
@@ -802,8 +800,7 @@ export default function Calendar() {
                             <Typography
                               variant="caption"
                               color="text.secondary"
-                              sx={{ fontSize: { xs: 9, sm: 11 } }}
-                            >
+                              sx={{ fontSize: { xs: 9, sm: 11 } }}>
                               +{dayTasks.length - 3} more
                             </Typography>
                           )}
@@ -824,21 +821,19 @@ export default function Calendar() {
                       <Box
                         key={formatDate(date)}
                         sx={{
-                          p: 2,
-                          border: "1px solid #EAECF0",
-                          borderRadius: 2,
-                          backgroundColor: isToday(date)
-                            ? "#F8F7FF"
-                            : "#FFFFFF",
+                          p: { xs: 1.5, md: 2 },
+                          border: 1,
+                          borderColor: isToday(date) ? "primary.main" : "divider",
+                          borderRadius: 2.5,
+                          bgcolor: isToday(date) ? "action.selected" : "background.paper",
                         }}
                       >
                         <Stack
                           direction="row"
-                          justifyContent="space-between"
-                          alignItems="center"
-                          sx={{ mb: 2 }}
-                        >
-                          <Typography fontWeight={800}>
+
+
+                          sx={{ mb: 2 , alignItems: "center",  justifyContent: "space-between", }}>
+                          <Typography  sx={{ fontWeight: 800 }}>
                             {date.toLocaleDateString("en-US", {
                               weekday: "long",
                               month: "long",
@@ -849,7 +844,7 @@ export default function Calendar() {
                               <Chip
                                 label="Today"
                                 size="small"
-                                sx={{ ml: 1, color: "#635BFF" }}
+                                sx={{ ml: 1, color: "primary.main", bgcolor: "action.selected" }}
                               />
                             )}
                           </Typography>
@@ -867,8 +862,7 @@ export default function Calendar() {
                         {dayTasks.length === 0 ? (
                           <Typography
                             color="text.secondary"
-                            variant="body2"
-                          >
+                            variant="body2">
                             No tasks scheduled for this day.
                           </Typography>
                         ) : (
@@ -881,8 +875,15 @@ export default function Calendar() {
                                   key={task.id}
                                   variant="outlined"
                                   sx={{
-                                    borderRadius: 2,
+                                    borderRadius: 2.5,
+                                    borderColor: "divider",
                                     borderLeft: `4px solid ${color}`,
+                                    bgcolor: "background.paper",
+                                    transition: "box-shadow 0.18s ease, transform 0.18s ease",
+                                    "&:hover": {
+                                      boxShadow: 1,
+                                      transform: "translateY(-1px)",
+                                    },
                                   }}
                                 >
                                   <ButtonBase
@@ -911,17 +912,15 @@ export default function Calendar() {
                                             xs: "flex-start",
                                             sm: "center",
                                           },
-                                        }}
-                                      >
+                                        }}>
                                         <Box sx={{ minWidth: 0 }}>
-                                          <Typography fontWeight={700}>
+                                          <Typography  sx={{ fontWeight: 700 }}>
                                             {task.title}
                                           </Typography>
 
                                           <Typography
                                             variant="body2"
-                                            color="text.secondary"
-                                          >
+                                            color="text.secondary">
                                             {task.description ||
                                               "No description"}
                                           </Typography>
@@ -929,8 +928,7 @@ export default function Calendar() {
                                           {task.project && (
                                             <Typography
                                               variant="caption"
-                                              color="text.secondary"
-                                            >
+                                              color="text.secondary">
                                               Project: {task.project.name}
                                             </Typography>
                                           )}
@@ -942,8 +940,7 @@ export default function Calendar() {
                                           sx={{
                                             alignItems: "center",
                                             flexWrap: "wrap",
-                                          }}
-                                        >
+                                          }}>
                                           <Chip
                                             size="small"
                                             label={
@@ -1011,7 +1008,7 @@ export default function Calendar() {
               }
               margin="normal"
               required
-              inputProps={{ maxLength: 150 }}
+              slotProps={{ htmlInput: { maxLength: 150 } }}
             />
 
             <TextField
@@ -1024,7 +1021,9 @@ export default function Calendar() {
               margin="normal"
               multiline
               rows={3}
-              inputProps={{ maxLength: 2000 }}
+              slotProps={{
+                htmlInput: { minLength: 0, maxLength: 2000 },
+              }}
             />
 
             <TextField
@@ -1099,8 +1098,8 @@ export default function Calendar() {
               startIcon={<AddRounded />}
               disabled={creating || !newTask.title.trim()}
               sx={{
-                bgcolor: "#635BFF",
-                "&:hover": { bgcolor: "#5148E5" },
+                bgcolor: "primary.main",
+                "&:hover": { bgcolor: "primary.dark" },
               }}
             >
               {creating ? "Saving..." : "Create Task"}
@@ -1137,7 +1136,7 @@ export default function Calendar() {
                   }
                   margin="normal"
                   required
-                  inputProps={{ maxLength: 150 }}
+                  slotProps={{ htmlInput: { maxLength: 150 } }}
                 />
 
                 <TextField
@@ -1150,7 +1149,9 @@ export default function Calendar() {
                   margin="normal"
                   multiline
                   rows={3}
-                  inputProps={{ maxLength: 2000 }}
+                  slotProps={{
+                    htmlInput: { minRows: 3, maxRows: 6, maxLength: 2000 },
+                  }}
                 />
 
                 <TextField
@@ -1243,8 +1244,8 @@ export default function Calendar() {
               variant="contained"
               disabled={editing || !editTask?.title.trim()}
               sx={{
-                bgcolor: "#635BFF",
-                "&:hover": { bgcolor: "#5148E5" },
+                bgcolor: "primary.main",
+                "&:hover": { bgcolor: "primary.dark" },
               }}
             >
               {editing ? "Saving..." : "Save changes"}
@@ -1266,10 +1267,9 @@ export default function Calendar() {
               <Stack
                 direction="row"
                 spacing={1}
-                sx={{ alignItems: "center" }}
-              >
+                sx={{ alignItems: "center" }}>
                 <CalendarMonthRounded color="primary" />
-                <Typography variant="h6" fontWeight={800}>
+                <Typography variant="h6"  sx={{ fontWeight: 800 }}>
                   Task details
                 </Typography>
               </Stack>
@@ -1280,17 +1280,15 @@ export default function Calendar() {
             <DialogContent>
               <Typography
                 variant="h5"
-                fontWeight={800}
-                sx={{ mb: 2, overflowWrap: "anywhere" }}
-              >
+
+                sx={{ mb: 2, overflowWrap: "anywhere" , fontWeight: 800, }}>
                 {selectedTask.title}
               </Typography>
 
               <Typography
                 variant="subtitle2"
                 color="text.secondary"
-                sx={{ mb: 0.5 }}
-              >
+                sx={{ mb: 0.5 }}>
                 Description
               </Typography>
 
@@ -1305,7 +1303,7 @@ export default function Calendar() {
                   <Typography variant="caption" color="text.secondary">
                     Start date
                   </Typography>
-                  <Typography fontWeight={600}>
+                  <Typography  sx={{ fontWeight: 600 }}>
                     {formatDisplayDate(selectedTask.startDate)}
                   </Typography>
                 </Box>
@@ -1314,7 +1312,7 @@ export default function Calendar() {
                   <Typography variant="caption" color="text.secondary">
                     Due date
                   </Typography>
-                  <Typography fontWeight={600}>
+                  <Typography  sx={{ fontWeight: 600 }}>
                     {formatDisplayDate(selectedTask.dueDate)}
                   </Typography>
                 </Box>
@@ -1354,7 +1352,7 @@ export default function Calendar() {
                   <Typography variant="caption" color="text.secondary">
                     Project
                   </Typography>
-                  <Typography fontWeight={600}>
+                  <Typography  sx={{ fontWeight: 600 }}>
                     {selectedTask.project?.name || "No project assigned"}
                   </Typography>
                 </Box>
@@ -1375,8 +1373,8 @@ export default function Calendar() {
                 sx={{
                   textTransform: "none",
                   borderRadius: 2,
-                  bgcolor: "#635BFF",
-                  "&:hover": { bgcolor: "#5148E5" },
+                  bgcolor: "primary.main",
+                  "&:hover": { bgcolor: "primary.dark" },
                 }}
               >
                 Edit task

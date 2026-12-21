@@ -11,13 +11,13 @@ export default function MainLayout() {
       sx={{
         display: "flex",
         minHeight: "100vh",
-        backgroundColor: "#F8F9FC",
+        width: "100%",
+        bgcolor: "background.default",
+        color: "text.primary",
       }}
     >
-      {/* Sidebar */}
       <Sidebar />
 
-      {/* Main content */}
       <Box
         component="main"
         sx={{
@@ -27,14 +27,13 @@ export default function MainLayout() {
           flexDirection: "column",
         }}
       >
-        {/* Navbar */}
         <Navbar />
 
-        {/* Page content */}
         <Box
           sx={{
             flexGrow: 1,
-            p: 3,
+            p: { xs: 2, md: 3 },
+            bgcolor: "background.default",
           }}
         >
           <Outlet />

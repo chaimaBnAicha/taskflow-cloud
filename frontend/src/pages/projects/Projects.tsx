@@ -535,9 +535,9 @@ export default function Projects() {
   return (
     <Box
       sx={{
-        p: { xs: 2, md: 3 },
-        maxWidth: 1500,
-        mx: "auto",
+        width: "100%",
+        maxWidth: "none",
+        p: 0,
       }}
     >
       {/* PAGE HEADER */}
@@ -630,7 +630,13 @@ export default function Projects() {
                 border: "1px solid",
                 borderColor: "divider",
                 borderRadius: 3,
+                bgcolor: "background.paper",
                 height: "100%",
+                transition: "border-color 0.2s ease, transform 0.2s ease",
+                "&:hover": {
+                  borderColor: "primary.light",
+                  transform: "translateY(-2px)",
+                },
               }}
             >
               <CardContent sx={{ p: 2.5 }}>
@@ -646,15 +652,13 @@ export default function Projects() {
                     <Typography
                       variant="body2"
                       color="text.secondary"
-                      fontWeight={600}
-                    >
+                     sx={{ fontWeight: 600 }}>
                       {stat.title}
                     </Typography>
 
                     <Typography
                       variant="h4"
-                      fontWeight={800}
-                      sx={{ mt: 1 }}
+                      sx={{ fontWeight: 800, mt: 1 }}
                     >
                       {stat.value}
                     </Typography>
@@ -669,7 +673,7 @@ export default function Projects() {
                       alignItems: "center",
                       justifyContent: "center",
                       color: stat.color,
-                      backgroundColor: stat.background,
+                      bgcolor: "action.hover",
                       "& svg": {
                         fontSize: 26,
                       },
@@ -687,7 +691,7 @@ export default function Projects() {
       {/* PROJECT LIST HEADER */}
 
       <Box sx={{ mb: 2.5 }}>
-        <Typography variant="h6" fontWeight={800}>
+        <Typography variant="h6" sx={{ fontWeight: 800 }}>
           All Projects
         </Typography>
 
@@ -837,7 +841,7 @@ export default function Projects() {
               }}
             />
 
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
               No projects yet
             </Typography>
 
@@ -886,8 +890,7 @@ export default function Projects() {
             />
 
             <Typography
-              fontWeight={700}
-              sx={{ mt: 1 }}
+              sx={{ fontWeight: 700, mt: 1 }}
             >
               No matching projects
             </Typography>
@@ -920,26 +923,36 @@ export default function Projects() {
         {filteredProjects.map((project) => (
           <Grid
             key={project.id}
-            size={{ xs: 12, sm: 6, lg: 4 }}
+            size={{
+              xs: 12,
+              sm: 6,
+              lg: filteredProjects.length === 1 ? 8 : 4,
+            }}
           >
             <Card
               elevation={0}
               sx={{
                 height: "100%",
+                bgcolor: "background.paper",
                 border: "1px solid",
                 borderColor: "divider",
                 borderRadius: 3,
                 transition: "all 0.2s ease",
                 "&:hover": {
-                  transform: "translateY(-4px)",
-                  boxShadow: "0 10px 30px rgba(0,0,0,0.07)",
-                  borderColor: "#A5B4FC",
+                  transform: "translateY(-3px)",
+                  borderColor: "primary.light",
+                  boxShadow: (theme) =>
+                    `0 8px 24px ${
+                      theme.palette.mode === "dark"
+                        ? "rgba(0,0,0,0.25)"
+                        : "rgba(31,35,45,0.06)"
+                    }`,
                 },
               }}
             >
               <CardContent
                 sx={{
-                  p: 2.5,
+                  p: { xs: 2.25, md: 3 },
                   display: "flex",
                   flexDirection: "column",
                   height: "100%",
@@ -959,8 +972,7 @@ export default function Projects() {
                   <Box sx={{ minWidth: 0 }}>
                     <Typography
                       variant="h6"
-                      fontWeight={800}
-                      sx={{
+                      sx={{ fontWeight: 800,
                         overflowWrap: "anywhere",
                         lineHeight: 1.4,
                       }}
@@ -1042,8 +1054,7 @@ export default function Projects() {
 
                       <Typography
                         variant="body2"
-                        fontWeight={600}
-                      >
+                       sx={{ fontWeight: 600 }}>
                         {formatDate(project.startDate)}
                       </Typography>
                     </Box>
@@ -1073,14 +1084,13 @@ export default function Projects() {
 
                       <Typography
                         variant="body2"
-                        fontWeight={600}
                         color={
                           isOverdue(project.deadline) &&
                           project.status !== "COMPLETED"
                             ? "error.main"
                             : "text.primary"
                         }
-                      >
+                       sx={{ fontWeight: 600 }}>
                         {formatDate(project.deadline)}
 
                         {isOverdue(project.deadline) &&
@@ -1106,15 +1116,14 @@ export default function Projects() {
                           mb: 1,
                         }}
                       >
-                        <Typography variant="body2" fontWeight={700}>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>
                           Task Progress
                         </Typography>
 
                         <Typography
                           variant="body2"
-                          fontWeight={800}
                           color="primary.main"
-                        >
+                         sx={{ fontWeight: 800 }}>
                           {stats.progress}%
                         </Typography>
                       </Box>
@@ -1123,14 +1132,15 @@ export default function Projects() {
                         variant="determinate"
                         value={stats.progress}
                         sx={{
-                          height: 8,
+                          height: 7,
                           borderRadius: 5,
-                          backgroundColor: "#E5E7EB",
+                          bgcolor: "action.selected",
                           "& .MuiLinearProgress-bar": {
                             borderRadius: 5,
-                            backgroundColor: stats.progress === 100
-                              ? "#16A34A"
-                              : "#6366F1",
+                            bgcolor:
+                              stats.progress === 100
+                                ? "success.main"
+                                : "primary.main",
                           },
                         }}
                       />
@@ -1399,8 +1409,7 @@ export default function Projects() {
 
             <Typography
               variant="h6"
-              fontWeight={800}
-            >
+             sx={{ fontWeight: 800 }}>
               AI Generated Project Plan
             </Typography>
           </Box>
@@ -1447,8 +1456,7 @@ export default function Projects() {
             <Box>
               <Typography
                 variant="h5"
-                fontWeight={800}
-              >
+               sx={{ fontWeight: 800 }}>
                 {aiPlan.projectName}
               </Typography>
 
@@ -1472,8 +1480,7 @@ export default function Projects() {
                     <CardContent>
                       <Typography
                         variant="h6"
-                        fontWeight={800}
-                      >
+                       sx={{ fontWeight: 800 }}>
                         {phaseIndex + 1}. {phase.name}
                       </Typography>
 
@@ -1505,7 +1512,7 @@ export default function Projects() {
                                 gap: 1,
                               }}
                             >
-                              <Typography fontWeight={700}>
+                              <Typography sx={{ fontWeight: 700 }}>
                                 {task.title}
                               </Typography>
 

@@ -1,5 +1,5 @@
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type DragEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import {
@@ -28,6 +28,11 @@ import {
   FilterListRounded,
   EditRounded,
   DeleteRounded,
+  DragIndicatorRounded,
+  CalendarTodayRounded,
+  AssignmentTurnedInRounded,
+  RadioButtonUncheckedRounded,
+  AutorenewRounded,
 } from "@mui/icons-material";
 
 import taskService from "../../services/taskService";
@@ -63,6 +68,9 @@ export default function Tasks() {
 
   const [tasks, setTasks] = useState<TaskResponse[]>([]);
   const [projects, setProjects] = useState<ProjectResponse[]>([]);
+  const [draggedTaskId, setDraggedTaskId] = useState<number | null>(null);
+  const [movingTaskId, setMovingTaskId] = useState<number | null>(null);
+  const [dragOverStatus, setDragOverStatus] = useState<TaskStatus | null>(null);
 
   // ==========================================
   // SEARCH AND FILTERS
@@ -334,21 +342,6 @@ export default function Tasks() {
   };
 
   // ==========================================
-  // STATUS COLORS
-  // ==========================================
-
-  const getStatusColor = (status: TaskStatus) => {
-    switch (status) {
-      case "DONE":
-        return "success";
-      case "IN_PROGRESS":
-        return "warning";
-      default:
-        return "default";
-    }
-  };
-
-  // ==========================================
   // PRIORITY COLORS
   // ==========================================
 
@@ -375,11 +368,56 @@ export default function Tasks() {
   };
 
   // ==========================================
+  // KANBAN - MOVE TASK BETWEEN COLUMNS
+  // ==========================================
+
+  const handleTaskDrop = async (
+    event: DragEvent<HTMLDivElement>,
+    nextStatus: TaskStatus
+  ) => {
+    event.preventDefault();
+    setDragOverStatus(null);
+
+    if (draggedTaskId === null) return;
+
+    const task = tasks.find((item) => item.id === draggedTaskId);
+    if (!task || task.status === nextStatus) {
+      setDraggedTaskId(null);
+      return;
+    }
+
+    setMovingTaskId(task.id);
+
+    const taskData: TaskRequest = {
+      title: task.title,
+      description: task.description ?? "",
+      status: nextStatus,
+      priority: task.priority,
+      startDate: task.startDate,
+      dueDate: task.dueDate,
+      projectId: task.projectId,
+    };
+
+    try {
+      const updatedTask = await taskService.update(task.id, taskData);
+      setTasks((previousTasks) =>
+        previousTasks.map((item) => item.id === task.id ? updatedTask : item)
+      );
+    } catch (err) {
+      console.error("Error moving task:", err);
+      setError("Unable to update the task status. Please try again.");
+    } finally {
+      setMovingTaskId(null);
+      setDraggedTaskId(null);
+    }
+  };
+
+  // ==========================================
   // UI
   // ==========================================
 
   return (
-    <Box>
+    <Box sx={{ width: "100%", minWidth: 0 }}>
       {/* HEADER */}
       <Box
         sx={{
@@ -410,14 +448,10 @@ export default function Tasks() {
           startIcon={<AddRounded />}
           onClick={handleOpenCreate}
           sx={{
-            backgroundColor: "#635BFF",
             borderRadius: 2,
             textTransform: "none",
             px: 3,
             py: 1.2,
-            "&:hover": {
-              backgroundColor: "#5148E5",
-            },
           }}
         >
           Add New Task
@@ -428,8 +462,10 @@ export default function Tasks() {
       <Card
         elevation={0}
         sx={{
-          border: "1px solid #EAECF0",
+          border: "1px solid",
+          borderColor: "divider",
           borderRadius: 3,
+          bgcolor: "background.paper",
           mb: 3,
         }}
       >
@@ -516,8 +552,8 @@ export default function Tasks() {
             startIcon={<FilterListRounded />}
             onClick={handleResetFilters}
             sx={{
-              borderColor: "#EAECF0",
-              color: "#667085",
+              borderColor: "divider",
+              color: "text.secondary",
               textTransform: "none",
             }}
           >
@@ -554,143 +590,317 @@ export default function Tasks() {
         </Alert>
       )}
 
-      {/* TASKS LIST */}
+      {/* KANBAN BOARD */}
       {!loading && !error && (
         <>
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ mb: 2 }}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 1,
+              mb: 2,
+            }}
           >
-            Showing {filteredTasks.length} of {tasks.length} tasks
-          </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Showing {filteredTasks.length} of {tasks.length} tasks
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              Drag a task to change its status
+            </Typography>
+          </Box>
 
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            {filteredTasks.map((task) => (
-              <Card
-                key={task.id}
-                elevation={0}
-                sx={{
-                  border: "1px solid #EAECF0",
-                  borderRadius: 3,
-                  "&:hover": {
-                    borderColor: "#C7C3FF",
-                    boxShadow: "0 4px 12px rgba(16, 24, 40, 0.05)",
-                  },
-                }}
-              >
-                <CardContent
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "1fr",
+                md: "repeat(3, minmax(260px, 1fr))",
+              },
+              gap: 2,
+              alignItems: "start",
+              overflowX: { xs: "visible", md: "auto" },
+            }}
+          >
+            {([
+              {
+                status: "TODO" as TaskStatus,
+                title: "To Do",
+                subtitle: "Ready to be started",
+                icon: <RadioButtonUncheckedRounded />,
+                color: "#8B8FA3",
+              },
+              {
+                status: "IN_PROGRESS" as TaskStatus,
+                title: "In Progress",
+                subtitle: "Currently being worked on",
+                icon: <AutorenewRounded />,
+                color: "#D69A36",
+              },
+              {
+                status: "DONE" as TaskStatus,
+                title: "Done",
+                subtitle: "Completed tasks",
+                icon: <AssignmentTurnedInRounded />,
+                color: "#16A36A",
+              },
+            ]).map((column) => {
+              const columnTasks = filteredTasks.filter(
+                (task) => task.status === column.status
+              );
+
+              return (
+                <Box
+                  key={column.status}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setDragOverStatus(column.status);
+                  }}
+                  onDragLeave={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                      setDragOverStatus(null);
+                    }
+                  }}
+                  onDrop={(event) => handleTaskDrop(event, column.status)}
                   sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 2,
-                    flexWrap: "wrap",
+                    minWidth: 0,
+                    minHeight: 300,
+                    p: 1.5,
+                    borderRadius: 3,
+                    bgcolor: dragOverStatus === column.status
+                      ? "action.selected"
+                      : "background.default",
+                    border: "1px solid",
+                    borderColor: dragOverStatus === column.status
+                      ? "primary.main"
+                      : "divider",
+                    transition: "background-color 0.2s, border-color 0.2s",
                   }}
                 >
-                  {/* TASK INFORMATION */}
-                  <Box sx={{ flex: 1, minWidth: 180 }}>
-                    <Typography sx={{ fontWeight: 700, mb: 0.5 }}>
-                      {task.title}
-                    </Typography>
-
-                    <Typography variant="body2" color="text.secondary">
-                      {task.description || "No description"}
-                    </Typography>
-
-                    {/* ASSOCIATED PROJECT */}
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        display: "block",
-                        mt: 1,
-                        color: "#635BFF",
-                        fontWeight: 600,
-                      }}
-                    >
-                      Project: {getProjectName(task.projectId)}
-                    </Typography>
-
-                    {/* DUE DATE */}
-                    <Typography
-                      variant="caption"
-                      color="text.secondary"
-                      sx={{ display: "block", mt: 0.5 }}
-                    >
-                      Due date: {task.dueDate || "Not specified"}
-                    </Typography>
-                  </Box>
-
-                  {/* STATUS + PRIORITY + ACTIONS */}
+                  {/* COLUMN HEADER */}
                   <Box
                     sx={{
                       display: "flex",
-                      gap: 1,
                       alignItems: "center",
-                      flexWrap: "wrap",
+                      justifyContent: "space-between",
+                      mb: 1.8,
+                      px: 0.5,
                     }}
                   >
-                    <Chip
-                      size="small"
-                      label={task.status.replace("_", " ")}
-                      color={getStatusColor(task.status)}
-                    />
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      <Box sx={{ color: column.color, display: "flex" }}>
+                        {column.icon}
+                      </Box>
+                      <Box>
+                        <Typography sx={{ fontWeight: 700, fontSize: 14 }}>
+                          {column.title}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {column.subtitle}
+                        </Typography>
+                      </Box>
+                    </Box>
 
                     <Chip
                       size="small"
-                      label={task.priority}
-                      color={getPriorityColor(task.priority)}
-                      variant="outlined"
+                      label={columnTasks.length}
+                      sx={{
+                        height: 24,
+                        minWidth: 28,
+                        fontWeight: 700,
+                        bgcolor: "action.selected",
+                        color: "text.secondary",
+                      }}
                     />
-
-                    <Tooltip title="Edit task">
-                      <IconButton
-                        color="primary"
-                        onClick={() => handleEditClick(task)}
-                        aria-label="Edit task"
-                      >
-                        <EditRounded />
-                      </IconButton>
-                    </Tooltip>
-
-                    <Tooltip title="Delete task">
-                      <IconButton
-                        color="error"
-                        onClick={() => handleDeleteClick(task.id)}
-                        aria-label="Delete task"
-                      >
-                        <DeleteRounded />
-                      </IconButton>
-                    </Tooltip>
                   </Box>
-                </CardContent>
-              </Card>
-            ))}
 
-            {/* EMPTY STATE */}
-            {filteredTasks.length === 0 && (
-              <Card
-                elevation={0}
-                sx={{
-                  border: "1px dashed #D0D5DD",
-                  borderRadius: 3,
-                }}
-              >
-                <CardContent sx={{ py: 5, textAlign: "center" }}>
-                  <Typography
-                    component="p"
-                    sx={{ fontWeight: 600, mb: 1 }}
-                  >
-                    No tasks found
-                  </Typography>
+                  {/* TASK CARDS */}
+                  <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+                    {columnTasks.map((task) => (
+                      <Card
+                        key={task.id}
+                        draggable={movingTaskId !== task.id}
+                        onDragStart={() => setDraggedTaskId(task.id)}
+                        onDragEnd={() => {
+                          setDraggedTaskId(null);
+                          setDragOverStatus(null);
+                        }}
+                        elevation={0}
+                        sx={{
+                          bgcolor: "background.paper",
+                          border: "1px solid",
+                          borderColor: "divider",
+                          borderRadius: 2.5,
+                          cursor: "grab",
+                          opacity: draggedTaskId === task.id ? 0.45 : 1,
+                          transition: "all 0.18s ease",
+                          "&:hover": {
+                            borderColor: "primary.light",
+                            transform: "translateY(-2px)",
+                            boxShadow: (theme) =>
+                              theme.palette.mode === "dark"
+                                ? "0 8px 22px rgba(0,0,0,0.22)"
+                                : "0 8px 22px rgba(31,35,45,0.07)",
+                          },
+                          "&:active": { cursor: "grabbing" },
+                        }}
+                      >
+                        <CardContent sx={{ p: 2, "&:last-child": { pb: 2 } }}>
+                          <Box
+                            sx={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "flex-start",
+                              gap: 1,
+                              mb: 1.2,
+                            }}
+                          >
+                            <Chip
+                              size="small"
+                              label={task.priority}
+                              color={getPriorityColor(task.priority)}
+                              variant="outlined"
+                              sx={{ height: 23, fontSize: 10, fontWeight: 700 }}
+                            />
+                            <Tooltip title="Drag to move task">
+                              <DragIndicatorRounded
+                                sx={{ color: "text.disabled", fontSize: 19 }}
+                              />
+                            </Tooltip>
+                          </Box>
 
-                  <Typography variant="body2" color="text.secondary">
-                    Try changing your search or filters.
-                  </Typography>
-                </CardContent>
-              </Card>
-            )}
+                          <Typography
+                            sx={{
+                              fontWeight: 700,
+                              fontSize: 14,
+                              lineHeight: 1.45,
+                              overflowWrap: "anywhere",
+                              mb: 0.8,
+                            }}
+                          >
+                            {task.title}
+                          </Typography>
+
+                          {task.description && (
+                            <Typography
+                              variant="body2"
+                              color="text.secondary"
+                              sx={{
+                                fontSize: 12,
+                                lineHeight: 1.55,
+                                mb: 1.5,
+                                display: "-webkit-box",
+                                WebkitLineClamp: 3,
+                                WebkitBoxOrient: "vertical",
+                                overflow: "hidden",
+                              }}
+                            >
+                              {task.description}
+                            </Typography>
+                          )}
+
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              display: "block",
+                              color: "primary.main",
+                              fontWeight: 600,
+                              mb: 1.2,
+                            }}
+                          >
+                            {getProjectName(task.projectId)}
+                          </Typography>
+
+                          {task.dueDate && (
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 0.6,
+                                color: "text.secondary",
+                                mb: 1.2,
+                              }}
+                            >
+                              <CalendarTodayRounded sx={{ fontSize: 13 }} />
+                              <Typography variant="caption" sx={{ fontSize: 13 }}>
+                                {task.dueDate}
+                              </Typography>
+                            </Box>
+                          )}
+
+                          <Box
+                            sx={{
+                              display: "flex",
+                              justifyContent: "flex-end",
+                              alignItems: "center",
+                              borderTop: 1,
+                              borderColor: "divider",
+                              pt: 0.8,
+                              mt: 0.5,
+                            }}
+                          >
+                            {movingTaskId === task.id && (
+                              <CircularProgress size={16} sx={{ mr: "auto" }} />
+                            )}
+                            <Tooltip title="Edit task">
+                              <IconButton
+                                size="small"
+                                color="primary"
+                                onClick={() => handleEditClick(task)}
+                                aria-label="Edit task"
+                              >
+                                <EditRounded fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Delete task">
+                              <IconButton
+                                size="small"
+                                color="error"
+                                onClick={() => handleDeleteClick(task.id)}
+                                aria-label="Delete task"
+                              >
+                                <DeleteRounded fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          </Box>
+                        </CardContent>
+                      </Card>
+                    ))}
+
+                    {columnTasks.length === 0 && (
+                      <Box
+                        sx={{
+                          minHeight: 110,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          textAlign: "center",
+                          border: "1px dashed",
+                          borderColor: "divider",
+                          borderRadius: 2.5,
+                          px: 2,
+                        }}
+                      >
+                        <Typography variant="caption" color="text.secondary">
+                          {dragOverStatus === column.status
+                            ? "Drop task here"
+                            : "No tasks in this column"}
+                        </Typography>
+                      </Box>
+                    )}
+                  </Box>
+                </Box>
+              );
+            })}
           </Box>
+
+          {filteredTasks.length === 0 && (
+            <Alert severity="info" sx={{ mt: 2 }}>
+              No tasks match your search or filters. Try changing your filters
+              or create a new task.
+            </Alert>
+          )}
         </>
       )}
 
@@ -850,10 +1060,7 @@ export default function Tasks() {
               variant="contained"
               disabled={creating || !newTask.title.trim()}
               sx={{
-                bgcolor: "#635BFF",
-                "&:hover": {
-                  bgcolor: "#5148E5",
-                },
+                borderRadius: 2,
               }}
             >
               {creating

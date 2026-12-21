@@ -1,5 +1,5 @@
 
-package com.taskflow.backend.config;
+package com.taskflow.backend.security;
 
 import com.taskflow.backend.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
@@ -59,7 +59,10 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:5173",
+                "http://localhost:5174"
+        ));
         configuration.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
         );

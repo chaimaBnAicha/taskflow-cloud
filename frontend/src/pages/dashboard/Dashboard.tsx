@@ -249,7 +249,7 @@ export default function Dashboard() {
     >
       {/* HEADER */}
       <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" fontWeight={800} color="#101828">
+        <Typography variant="h4" color="#101828" sx={{fontWeight: 800,}}>
           Dashboard
         </Typography>
 
@@ -279,9 +279,7 @@ export default function Dashboard() {
               <CardContent sx={{ p: 3 }}>
                 <Stack
                   direction="row"
-                  justifyContent="space-between"
-                  alignItems="center"
-                  sx={{ mb: 2 }}
+                  sx={{alignItems: "center", justifyContent: "space-between",  mb: 2 }}
                 >
                   <Typography color="text.secondary" variant="body2">
                     {stat.title}
@@ -303,7 +301,7 @@ export default function Dashboard() {
                   </Box>
                 </Stack>
 
-                <Typography variant="h4" fontWeight={800}>
+                <Typography variant="h4" sx={{fontWeight: 800,}}>
                   {stat.value}
                 </Typography>
               </CardContent>
@@ -324,21 +322,19 @@ export default function Dashboard() {
             }}
           >
             <CardContent sx={{ p: 3 }}>
-              <Typography variant="h6" fontWeight={700} sx={{ mb: 3 }}>
+              <Typography variant="h6" sx={{fontWeight: 700,  mb: 3 }}>
                 Overall Progress
               </Typography>
 
               <Stack
                 direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                sx={{ mb: 1 }}
+                sx={{alignItems: "center", justifyContent: "space-between",  mb: 1 }}
               >
                 <Typography color="text.secondary" variant="body2">
                   Task completion
                 </Typography>
 
-                <Typography fontWeight={800} color={COLORS.primary}>
+                <Typography color={COLORS.primary} sx={{fontWeight: 800,}}>
                   {statistics.productivity}%
                 </Typography>
               </Stack>
@@ -378,7 +374,7 @@ export default function Dashboard() {
             }}
           >
             <CardContent sx={{ p: 3 }}>
-              <Typography variant="h6" fontWeight={700} sx={{ mb: 3 }}>
+              <Typography variant="h6" sx={{fontWeight: 700,  mb: 3 }}>
                 Tasks by Status
               </Typography>
 
@@ -402,14 +398,13 @@ export default function Dashboard() {
                 <Box key={item.label} sx={{ mb: 2 }}>
                   <Stack
                     direction="row"
-                    justifyContent="space-between"
-                    sx={{ mb: 0.7 }}
+                    sx={{justifyContent: "space-between",  mb: 0.7 }}
                   >
                     <Typography variant="body2" color="text.secondary">
                       {item.label}
                     </Typography>
 
-                    <Typography variant="body2" fontWeight={700}>
+                    <Typography variant="body2" sx={{fontWeight: 700,}}>
                       {item.value} ({getPercentage(item.value)}%)
                     </Typography>
                   </Stack>
@@ -448,12 +443,11 @@ export default function Dashboard() {
             <CardContent sx={{ p: 3 }}>
               <Stack
                 direction="row"
-                alignItems="center"
                 spacing={1}
-                sx={{ mb: 3 }}
+                sx={{alignItems: "center",  mb: 3 }}
               >
                 <FlagRounded color="action" />
-                <Typography variant="h6" fontWeight={700}>
+                <Typography variant="h6" sx={{fontWeight: 700,}}>
                   Tasks by Priority
                 </Typography>
               </Stack>
@@ -470,14 +464,12 @@ export default function Dashboard() {
                 <Stack
                   key={item.label}
                   direction="row"
-                  justifyContent="space-between"
-                  alignItems="center"
-                  sx={{
+                  sx={{alignItems: "center", justifyContent: "space-between",
                     py: 1.5,
                     borderBottom: "1px solid #F2F4F7",
                   }}
                 >
-                  <Stack direction="row" alignItems="center" spacing={1.5}>
+                  <Stack direction="row" spacing={1.5} sx={{alignItems: "center",}}>
                     <Box
                       sx={{
                         width: 10,
@@ -490,7 +482,7 @@ export default function Dashboard() {
                     <Typography>{item.label}</Typography>
                   </Stack>
 
-                  <Typography fontWeight={700}>{item.value}</Typography>
+                  <Typography sx={{fontWeight: 700,}}>{item.value}</Typography>
                 </Stack>
               ))}
             </CardContent>
@@ -509,25 +501,23 @@ export default function Dashboard() {
             <CardContent sx={{ p: 3 }}>
               <Stack
                 direction="row"
-                alignItems="center"
                 spacing={1}
-                sx={{ mb: 2 }}
+                sx={{alignItems: "center",  mb: 2 }}
               >
                 <WarningAmberRounded color="warning" />
-                <Typography variant="h6" fontWeight={700}>
+                <Typography variant="h6" sx={{fontWeight: 700,}}>
                   Overdue Tasks
                 </Typography>
               </Stack>
 
               <Typography
                 variant="h3"
-                fontWeight={800}
                 color={
                   statistics.overdue.length > 0
                     ? COLORS.danger
                     : COLORS.success
                 }
-              >
+               sx={{fontWeight: 800,}}>
                 {statistics.overdue.length}
               </Typography>
 
@@ -541,14 +531,11 @@ export default function Dashboard() {
                     <Stack
                       key={task.id}
                       direction="row"
-                      justifyContent="space-between"
-                      alignItems="center"
                       spacing={1}
-                    >
+                     sx={{alignItems: "center", justifyContent: "space-between",}}>
                       <Typography
                         variant="body2"
-                        fontWeight={600}
-                        sx={{
+                        sx={{fontWeight: 600,
                           overflow: "hidden",
                           textOverflow: "ellipsis",
                           whiteSpace: "nowrap",
@@ -585,7 +572,7 @@ export default function Dashboard() {
             }}
           >
             <CardContent sx={{ p: 3 }}>
-              <Typography variant="h6" fontWeight={700} sx={{ mb: 3 }}>
+              <Typography variant="h6" sx={{fontWeight: 700,  mb: 3 }}>
                 Recent Tasks
               </Typography>
 
@@ -609,7 +596,7 @@ export default function Dashboard() {
                       }}
                     >
                       <Box sx={{ minWidth: 0 }}>
-                        <Typography fontWeight={600}>
+                        <Typography sx={{fontWeight: 600,}}>
                           {task.title}
                         </Typography>
 
@@ -657,7 +644,7 @@ export default function Dashboard() {
             }}
           >
             <CardContent sx={{ p: 3 }}>
-              <Typography variant="h6" fontWeight={700} sx={{ mb: 3 }}>
+              <Typography variant="h6" sx={{fontWeight: 700,  mb: 3 }}>
                 Upcoming Deadlines
               </Typography>
 
@@ -676,15 +663,13 @@ export default function Dashboard() {
                         borderRadius: 2,
                       }}
                     >
-                      <Typography fontWeight={600} sx={{ mb: 0.5 }}>
+                      <Typography sx={{fontWeight: 600,  mb: 0.5 }}>
                         {task.title}
                       </Typography>
 
                       <Stack
                         direction="row"
-                        justifyContent="space-between"
-                        alignItems="center"
-                      >
+                       sx={{alignItems: "center", justifyContent: "space-between",}}>
                         <Typography variant="caption" color="text.secondary">
                           {formatDate(task.dueDate)}
                         </Typography>
