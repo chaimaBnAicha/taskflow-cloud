@@ -3,8 +3,10 @@ package com.taskflow.backend.service;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
+
 import com.taskflow.backend.dto.ProjectResponse;
 import com.taskflow.backend.dto.ai.GeneratedProjectPlanDTO;
+
 import org.springframework.stereotype.Service;
 
 @Service
@@ -29,20 +31,22 @@ public class AIProjectPlannerService {
             String email
     ) {
 
-        // 1. Retrieve the project and verify ownership
+        // 1. Retrieve project and verify ownership
         ProjectResponse project =
                 projectService.getProjectById(projectId, email);
 
-        // 2. Validate the project information
+        // 2. Validate project description
         String description = project.description();
 
         if (description == null || description.isBlank()) {
             throw new IllegalArgumentException(
-                    "Please provide a project description before generating a plan."
+                    "This project has no description. " +
+                            "Please add a description before generating tasks with AI."
             );
         }
 
         String cleanedDescription = description.trim();
+
         String[] words = cleanedDescription.split("\\s+");
 
         long distinctLetters = cleanedDescription
@@ -55,13 +59,14 @@ public class AIProjectPlannerService {
         if (cleanedDescription.length() < 20
                 || words.length < 3
                 || distinctLetters < 5) {
+
             throw new IllegalArgumentException(
-                    "The project description is too short or invalid. "
-                            + "Please provide a meaningful description."
+                    "The project description is too short or invalid. " +
+                            "Please provide a meaningful description of at least 20 characters."
             );
         }
 
-        // 3. Build a concise prompt
+        // 3. Build AI prompt
         String prompt = """
                 You are an experienced project manager.
 
@@ -141,14 +146,15 @@ public class AIProjectPlannerService {
                         : "Not specified"
         );
 
-        // 4. Generate the plan
+        // 4. Generate AI response
         String aiResponse = groqAIService.generateResponse(prompt);
 
         // 5. Extract JSON
         String json = extractJson(aiResponse);
 
-        // 6. Convert JSON into DTO
+        // 6. Convert JSON to DTO
         try {
+
             GeneratedProjectPlanDTO plan = objectMapper.readValue(
                     json,
                     GeneratedProjectPlanDTO.class
@@ -160,9 +166,17 @@ public class AIProjectPlannerService {
                 );
             }
 
+            if (plan.phases().isEmpty()) {
+                throw new IllegalStateException(
+                        "The AI could not generate a valid plan. " +
+                                "Please provide a clearer project description."
+                );
+            }
+
             return plan;
 
         } catch (JacksonException e) {
+
             throw new IllegalStateException(
                     "Unable to parse the AI-generated project plan.",
                     e
@@ -170,6 +184,7 @@ public class AIProjectPlannerService {
         }
     }
 
+    // 7. Extract JSON from AI response
     private String extractJson(String response) {
 
         if (response == null || response.isBlank()) {
@@ -183,8 +198,10 @@ public class AIProjectPlannerService {
         int firstBrace = cleaned.indexOf('{');
         int lastBrace = cleaned.lastIndexOf('}');
 
-        if (firstBrace == -1 || lastBrace == -1
+        if (firstBrace == -1
+                || lastBrace == -1
                 || firstBrace > lastBrace) {
+
             throw new IllegalStateException(
                     "Groq did not return a valid JSON object."
             );

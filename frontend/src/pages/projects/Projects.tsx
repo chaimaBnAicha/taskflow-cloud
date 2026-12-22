@@ -382,33 +382,67 @@ export default function Projects() {
   // GENERATE AI PLAN
   // --------------------------------------------------
 
-  const handleGeneratePlan = async (
-    project: ProjectResponse
-  ) => {
-    try {
-      setAiLoading(true);
-      setAiError("");
-      setAiPlan(null);
-      setAiProjectId(project.id);
-      setAiSavedCount(0);
-      setAiSaveSuccess("");
-      setAiDialogOpen(true);
 
-      const plan = await aiService.generateProjectPlan(
-        project.id
-      );
+const handleGeneratePlan = async (
+  project: ProjectResponse
+) => {
+  const description = project.description?.trim();
 
-      setAiPlan(plan);
-    } catch (err) {
-      console.error("Error generating AI plan:", err);
+  // Validate description before calling the API
+  if (!description) {
+    setAiPlan(null);
+    setAiProjectId(project.id);
+    setAiSavedCount(0);
+    setAiSaveSuccess("");
+    setAiError(
+      "This project has no description. Please edit the project and add a description before generating tasks with AI."
+    );
+    setAiDialogOpen(true);
+    return;
+  }
 
-      setAiError(
-        "Unable to generate the project plan. Please try again."
-      );
-    } finally {
-      setAiLoading(false);
-    }
-  };
+  // Validate minimum description quality
+  const words = description.split(/\s+/);
+
+  if (description.length < 20 || words.length < 3) {
+    setAiPlan(null);
+    setAiProjectId(project.id);
+    setAiSavedCount(0);
+    setAiSaveSuccess("");
+    setAiError(
+      "The project description is too short. Please provide at least 20 characters and 3 words."
+    );
+    setAiDialogOpen(true);
+    return;
+  }
+
+  try {
+    setAiLoading(true);
+    setAiError("");
+    setAiPlan(null);
+    setAiProjectId(project.id);
+    setAiSavedCount(0);
+    setAiSaveSuccess("");
+    setAiDialogOpen(true);
+
+    const plan = await aiService.generateProjectPlan(
+      project.id
+    );
+
+    setAiPlan(plan);
+
+  } catch (err) {
+    console.error("Error generating AI plan:", err);
+
+    setAiError(
+      "Unable to generate the project plan. Please try again."
+    );
+
+  } finally {
+    setAiLoading(false);
+  }
+};
+
 
   // Save the generated tasks in the database.
   // aiSavedCount lets us resume after a partial failure without

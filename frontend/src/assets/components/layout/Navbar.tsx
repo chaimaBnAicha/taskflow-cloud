@@ -20,9 +20,14 @@ import {
 } from "@mui/icons-material";
 
 import { useThemeMode } from "../../../theme/ThemeContext";
+import { useAuth } from "../../../context/AuthContext";
 
 export default function Navbar() {
   const { mode, toggleTheme } = useThemeMode();
+  const { user } = useAuth();
+
+  const displayName = user?.name?.trim() || "User";
+  const initial = displayName.charAt(0).toUpperCase();
 
   return (
     <AppBar
@@ -118,27 +123,26 @@ export default function Navbar() {
                 fontWeight: 700,
               }}
             >
-              C
+              {initial}
             </Avatar>
 
             <Box>
-             <Typography
-  sx={{
-    fontSize: 13,
-    fontWeight: 650,
-  }}
->
-  Chaima
-</Typography>
-            <Typography
-  variant="caption"
-  color="text.secondary"
-  sx={{
-    fontSize: 11,
-  }}
->
-  User
-</Typography>
+              <Typography
+                sx={{
+                  fontSize: 13,
+                  fontWeight: 650,
+                }}
+              >
+                {displayName}
+              </Typography>
+
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ fontSize: 11 }}
+              >
+                {user?.email || "User"}
+              </Typography>
             </Box>
           </Box>
         </Box>
