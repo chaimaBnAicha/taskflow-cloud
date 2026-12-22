@@ -61,8 +61,8 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(List.of(
                 "http://localhost:5173",
-                "http://localhost:5174"
-        ));
+                "http://localhost:5174",
+                "https://brave-beach-04e5fbe10.4.azurestaticapps.net"        ));
         configuration.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
         );

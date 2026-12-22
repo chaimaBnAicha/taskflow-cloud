@@ -29,10 +29,12 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies and build frontend
-        working-directory: ./frontend
-        run: |
-          npm ci
-          npm run build
+  working-directory: ./frontend
+  env:
+    VITE_API_URL: https://taskflow-backend.agreeabledesert-bef3bd24.westus2.azurecontainerapps.io/api
+  run: |
+    npm ci
+    npm run build
 
       - name: Deploy to Azure Static Web Apps
         uses: Azure/static-web-apps-deploy@v1
