@@ -9,48 +9,65 @@ import {
   IconButton,
   Avatar,
   Badge,
+  Tooltip,
 } from "@mui/material";
 
 import {
   SearchRounded,
   NotificationsNoneRounded,
+  LightModeRounded,
+  DarkModeRounded,
 } from "@mui/icons-material";
 
+import { useThemeMode } from "../../../theme/ThemeContext";
+import { useAuth } from "../../../context/AuthContext";
+
 export default function Navbar() {
+  const { mode, toggleTheme } = useThemeMode();
+  const { user } = useAuth();
+
+  const displayName = user?.name?.trim() || "User";
+  const initial = displayName.charAt(0).toUpperCase();
+
   return (
     <AppBar
       position="static"
       elevation={0}
       sx={{
-        backgroundColor: "#FFFFFF",
-        color: "#101828",
-        borderBottom: "1px solid #EAECF0",
+        bgcolor: "background.paper",
+        color: "text.primary",
+        borderBottom: 1,
+        borderColor: "divider",
       }}
     >
       <Toolbar
         sx={{
-          minHeight: "80px !important",
+          minHeight: "68px !important",
           display: "flex",
           justifyContent: "space-between",
-          px: 3,
+          px: { xs: 2, md: 3 },
+          gap: 2,
         }}
       >
         {/* Search */}
         <TextField
-          placeholder="Search tasks..."
+          placeholder="Search anything..."
           size="small"
           sx={{
-            width: 320,
+            width: { xs: "100%", sm: 300, md: 340 },
+            maxWidth: 340,
             "& .MuiOutlinedInput-root": {
-              borderRadius: 2,
-              backgroundColor: "#F9FAFB",
+              bgcolor: "action.hover",
+              fontSize: 13,
             },
           }}
           slotProps={{
             input: {
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchRounded sx={{ color: "#98A2B3" }} />
+                  <SearchRounded
+                    sx={{ color: "text.secondary", fontSize: 20 }}
+                  />
                 </InputAdornment>
               ),
             },
@@ -58,43 +75,73 @@ export default function Navbar() {
         />
 
         {/* Right section */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-          <IconButton>
-            <Badge badgeContent={3} color="error">
-              <NotificationsNoneRounded />
-            </Badge>
-          </IconButton>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: { xs: 0.5, sm: 1.5 },
+          }}
+        >
+          {/* Theme toggle */}
+          <Tooltip title={mode === "light" ? "Dark mode" : "Light mode"}>
+            <IconButton onClick={toggleTheme} color="inherit">
+              {mode === "light" ? (
+                <DarkModeRounded fontSize="small" />
+              ) : (
+                <LightModeRounded fontSize="small" />
+              )}
+            </IconButton>
+          </Tooltip>
 
+          {/* Notifications */}
+          <Tooltip title="Notifications">
+            <IconButton color="inherit">
+              <Badge badgeContent={3} color="error">
+                <NotificationsNoneRounded />
+              </Badge>
+            </IconButton>
+          </Tooltip>
+
+          {/* User profile */}
           <Box
             sx={{
-              display: "flex",
+              display: { xs: "none", sm: "flex" },
               alignItems: "center",
-              gap: 1.5,
+              gap: 1.2,
+              ml: 1,
+              pl: 2,
+              borderLeft: 1,
+              borderColor: "divider",
             }}
           >
             <Avatar
               sx={{
-                bgcolor: "#635BFF",
-                width: 40,
-                height: 40,
+                bgcolor: "primary.main",
+                width: 34,
+                height: 34,
+                fontSize: 14,
+                fontWeight: 700,
               }}
             >
-              C
+              {initial}
             </Avatar>
 
             <Box>
               <Typography
-                component="p"
-                sx={{ fontSize: 14, fontWeight: 600 }}
+                sx={{
+                  fontSize: 13,
+                  fontWeight: 650,
+                }}
               >
-                Chaima
+                {displayName}
               </Typography>
 
               <Typography
-                component="p"
-                sx={{ fontSize: 12, color: "#98A2B3" }}
+                variant="caption"
+                color="text.secondary"
+                sx={{ fontSize: 11 }}
               >
-                User
+                {user?.email || "User"}
               </Typography>
             </Box>
           </Box>

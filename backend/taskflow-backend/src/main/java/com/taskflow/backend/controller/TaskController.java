@@ -58,6 +58,13 @@ public class TaskController {
         taskService.deleteTask(id, getCurrentUserEmail());
     }
 
+    @GetMapping("/project/{projectId}")
+    public List<TaskResponse> getTasksByProject(
+            @PathVariable Long projectId) {
+
+        return taskService.getTasksByProject(
+                projectId, getCurrentUserEmail());
+    }
     @GetMapping("/health")
     public String health() {
         return "TaskFlow API is running successfully";

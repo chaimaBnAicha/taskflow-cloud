@@ -1,4 +1,3 @@
-
 import {
   Box,
   Drawer,
@@ -13,19 +12,26 @@ import {
 import {
   DashboardRounded,
   AssignmentRounded,
+  FolderRounded,
   CalendarMonthRounded,
   SettingsRounded,
+  AutoAwesomeRounded,
 } from "@mui/icons-material";
 
 import { NavLink } from "react-router-dom";
 
-const drawerWidth = 250;
+const drawerWidth = 260;
 
 const menuItems = [
   {
     title: "Dashboard",
     path: "/dashboard",
     icon: <DashboardRounded />,
+  },
+  {
+    title: "My Projects",
+    path: "/projects",
+    icon: <FolderRounded />,
   },
   {
     title: "My Tasks",
@@ -54,48 +60,65 @@ export default function Sidebar() {
         "& .MuiDrawer-paper": {
           width: drawerWidth,
           boxSizing: "border-box",
-          borderRight: "1px solid #EAECF0",
-          backgroundColor: "#FFFFFF",
-          padding: 2,
+          borderRight: 1,
+          borderColor: "divider",
+          bgcolor: "background.paper",
+          px: 2,
+          py: 2.5,
         },
       }}
     >
-      {/* Logo */}
-      <Box sx={{ px: 2, py: 3 }}>
-        <Typography
-          component="h1"
-          variant="h5"
-          sx={{
-            fontWeight: 800,
-            color: "#635BFF",
-          }}
-        >
-          TaskFlow
-        </Typography>
+      {/* Brand */}
+      <Box sx={{ px: 1.5, py: 1.5, mb: 2 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
+          <Box
+            sx={{
+              width: 34,
+              height: 34,
+              borderRadius: 2,
+              bgcolor: "primary.main",
+              color: "#fff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <AutoAwesomeRounded fontSize="small" />
+          </Box>
 
-        <Typography
-          component="p"
-          variant="caption"
-          color="text.secondary"
-        >
-          CLOUD WORKSPACE
-        </Typography>
+          <Box>
+            <Typography sx={{ fontWeight: 750, fontSize: 17, lineHeight: 1.2 }}>
+              TaskFlow
+            </Typography>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ letterSpacing: 1 }}
+            >
+              CLOUD WORKSPACE
+            </Typography>
+          </Box>
+        </Box>
       </Box>
 
       <Divider sx={{ mb: 3 }} />
 
-      {/* Menu title */}
-      <Typography
-        component="p"
-        variant="caption"
-        color="text.secondary"
-        sx={{ px: 2, mb: 1 }}
-      >
-        WORKSPACE
-      </Typography>
+      {/* Workspace navigation */}
+     {/* Workspace navigation */}
+<Typography
+  variant="caption"
+  color="text.secondary"
+  sx={{
+    px: 1.5,
+    mb: 1.2,
+    letterSpacing: 1,
+    fontWeight: 700,
+  }}
+>
+  WORKSPACE
+</Typography>
 
-      {/* Navigation menu */}
-      <List>
+      <List disablePadding>
         {menuItems.map((item) => (
           <ListItemButton
             key={item.title}
@@ -104,34 +127,44 @@ export default function Sidebar() {
             sx={{
               borderRadius: 2,
               mb: 0.5,
-              color: "#667085",
+              minHeight: 42,
+              px: 1.5,
+              color: "text.secondary",
+              transition: "all 0.2s ease",
+
+              "&:hover": {
+                bgcolor: "action.hover",
+                color: "text.primary",
+              },
+
               "&.active": {
-                backgroundColor: "#F0EFFF",
-                color: "#635BFF",
+                bgcolor: "action.selected",
+                color: "primary.main",
+                "& .MuiListItemIcon-root": {
+                  color: "primary.main",
+                },
               },
             }}
           >
             <ListItemIcon
               sx={{
                 color: "inherit",
-                minWidth: 40,
+                minWidth: 36,
               }}
             >
               {item.icon}
             </ListItemIcon>
 
             <ListItemText
-              primary={
-                <Typography
-                  component="span"
-                  sx={{
+              primary={item.title}
+              slotProps={{
+                primary: {
+                  sx: {
                     fontSize: 14,
                     fontWeight: 600,
-                  }}
-                >
-                  {item.title}
-                </Typography>
-              }
+                  },
+                },
+              }}
             />
           </ListItemButton>
         ))}
@@ -139,17 +172,13 @@ export default function Sidebar() {
 
       <Box sx={{ flexGrow: 1 }} />
 
-      {/* Footer */}
       <Divider sx={{ mb: 2 }} />
 
-      <Typography
-        component="p"
-        variant="caption"
-        color="text.secondary"
-        sx={{ px: 2, pb: 1 }}
-      >
-        TaskFlow Cloud · 2026
-      </Typography>
+      <Box sx={{ px: 1.5, pb: 1 }}>
+        <Typography variant="caption" color="text.secondary">
+          TaskFlow Cloud · 2026
+        </Typography>
+      </Box>
     </Drawer>
   );
 }

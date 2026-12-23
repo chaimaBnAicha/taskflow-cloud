@@ -1,5 +1,5 @@
 
-package com.taskflow.backend.config;
+package com.taskflow.backend.security;
 
 import com.taskflow.backend.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
@@ -42,7 +42,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/tasks/health",
                                 "/api/auth/register",
-                                "/api/auth/login"
+                                "/api/auth/login",
+                                "/api/ai/test"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
@@ -58,7 +59,10 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:5173",
+                "http://localhost:5174",
+                "https://brave-beach-04e5fbe10.4.azurestaticapps.net"        ));
         configuration.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
         );
