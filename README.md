@@ -14,7 +14,6 @@ The platform combines traditional project management capabilities with AI-powere
 - [Overview](#-overview)
 - [Key Features](#-key-features)
 - [AI-Powered Project Planner](#-ai-powered-project-planner)
-- [Application Screenshots](#-application-screenshots)
 - [System Architecture](#-system-architecture)
 - [Technology Stack](#-technology-stack)
 - [Deployment](#-deployment)
@@ -92,22 +91,6 @@ Users can enter a project title and description, and the AI service generates a 
 - Model: `openai/gpt-oss-20b`
 
 This feature helps users move from an initial project idea to an actionable plan more efficiently.
-
-## 🖥️ Application Screenshots
-
-Add your screenshots to the `docs/images/` directory.
-
-### Dashboard
-![TaskFlow Dashboard](./docs/images/dashboard.png)
-
-### AI Project Planner
-![AI Project Planner](./docs/images/project.png)
-
-### Kanban Task Management
-![Kanban Board](./docs/images/task.png)
-
-### Calendar
-![Task Calendar](./docs/images/calendar.png)
 
 ## 🏗️ System Architecture
 
